@@ -1,75 +1,96 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import { StyleSheet, View, Text, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}>
+      {/* Hero/Header Background */}
+      <View style={{ backgroundColor: '#4CAF50', paddingVertical: 75, paddingHorizontal: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, marginBottom: 24 }}>
+        <View style={[styles.titleContainer, { marginTop: 0 }]}>
+          <Text style={styles.title}>Family Tree App</Text>
+          <Image
+            source={require('@/assets/images/family.png')}
+            style={{ width: 32, height: 32, marginLeft: 8 }}
+          />
+        </View>
+      </View>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.titleContainer}>
+          <Text style={styles.contentTitle}>Family Tree Created</Text>
+        </View>
+
+        {/* Family Table */}
+        <View style={{ marginTop: 24, marginBottom: 16 }}>
+          <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, overflow: 'hidden' }}>
+            {/* Table Header */}
+            <View style={{ flexDirection: 'row', backgroundColor: '#eee', padding: 8 }}>
+              <Text style={{ flex: 2, fontWeight: 'bold', color: '#000' }}>Family Name</Text>
+              <Text style={{ flex: 1, fontWeight: 'bold', textAlign: 'right', color: '#000' }}>Total Members</Text>
+            </View>
+            {/* Table Rows - Dynamic */}
+            {[
+              { name: 'Doe', display: 'Doe Family', members: 5 },
+              { name: 'Smith', display: 'Smith Family', members: 3 },
+            ].map((family) => (
+              <TouchableOpacity
+          key={family.name}
+          onPress={() => router.navigate(`/family/${encodeURIComponent(family.name)}`)}
+          style={{ flexDirection: 'row', padding: 8, borderTopWidth: 1, borderColor: '#ccc' }}
+          activeOpacity={0.7}
+              >
+          <Text style={{ flex: 2 }}>{family.display}</Text>
+          <Text style={{ flex: 1, textAlign: 'right' }}>{family.members}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Add Family Button */}
+        <View style={{ alignItems: 'flex-end', marginBottom: 24 }}>
+          <TouchableOpacity onPress={() => router.navigate('/home')}>
+            <Text style={styles.addButton}>
+              + Add Family
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flexGrow: 1,
+    padding: 20,
+    backgroundColor: '#fff',
+  },
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#222',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  contentTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#222',
+    textAlign: 'center',
   },
+  addButton: {
+    backgroundColor: '#4CAF50',
+    color: '#fff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 6,
+    overflow: 'hidden',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  }
 });
