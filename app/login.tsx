@@ -5,18 +5,22 @@ import React from 'react';
 import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useFamilyStore } from '@/store/FamilyContext';
+
 export default function LoginScreen() {
     // State to hold the username and password
     const [username, setUsername] = React.useState('');
     const [password, setPassword] = React.useState('');
+    const { setUserName } = useFamilyStore();
 
     const router = useRouter();
 
     // Handle the email/password login button press
     const handleLoginPress = () => {
-        // Placeholder for login logic.
-        router.push('/');
-        // console.log('Logging in with username:', username);
+        if (username.trim()) {
+            setUserName(username.trim());
+        }
+        router.replace('/');
     };
 
     // Handle the Google login button press

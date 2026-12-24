@@ -50,7 +50,7 @@ export default function HomeScreen() {
 
         {/* Add Family Button */}
         <View style={{ alignItems: 'flex-end', marginBottom: 24 }}>
-          <TouchableOpacity onPress={() => router.navigate('/home')}>
+          <TouchableOpacity onPress={() => router.navigate('/register-family')}>
             <Text style={styles.addButton}>
               + Add Family
             </Text>

@@ -1,156 +1,157 @@
 import { Platform, StyleSheet } from 'react-native';
 
 export const Colors = {
-    
-}
+  primary: '#0F766E',
+  primaryLight: '#CCFBF1',
+  primaryDark: '#115E59',
+  background: '#F8FAFC',
+  surface: '#FFFFFF',
+  text: '#0F172A',
+  textSecondary: '#64748B',
+  border: '#E2E8F0',
+  danger: '#DC2626',
+};
 
 export const globalStyles = StyleSheet.create({
-
-    container: {
-        flex: 1,
-        flexGrow: 1,
-        backgroundColor: '#F5F5F5',
-    },
-    headerNavigation: {
-        backgroundColor: '#526b93',
-        padding: 16,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    headerTitle: { 
-        fontSize: 22, 
-        fontWeight: 'bold',
-        color: '#fff'
-    },
-    headerProfile: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: '#fff',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    profile:{
-        width: 32,
-        height: 32,
-    },
-        content: {
-        padding: 16,
-    },
-    greetingContainer: {
-        marginBottom: 20,
-    },
-    buttonContainer: {
-        flexDirection: 'row',
-        marginBottom: 20,
-    },
-    button: {
-        backgroundColor: '#708cb9ff',
-        padding: 10,
-        borderRadius: 20,
-        width: '35%',
-        marginRight: 16,
-        borderWidth: 1,
-        borderColor: '#526b93',
-    },
-    buttonBlock: {
-        backgroundColor: '#708cb9ff',
-        padding: 10,
-        borderRadius: 20,
-        width: '100%',
-        marginRight: 16,
-        borderWidth: 1,
-        borderColor: '#526b93',
-    },
-    buttonText: {
-        fontWeight: 'bold',
-        textAlign: 'center',
-        color: '#ffffff',
-    },
-    contentTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
-    scrollView: {
-        flex: 1,
-    },
-    scrollViewContainer: {
-        
-    },
-    contentContainer: {
-        marginTop: 20,
-        backgroundColor: '#ffffff',
-        flexDirection: 'row',
-        borderRadius: 12, // Slightly more rounded corners
-        alignItems: 'center',
-        padding: 10,
-        // --- Drop Shadow Styles ---
-        // For iOS
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.23,
-        shadowRadius: 2.62,
-        // For Android
-        elevation: 4,
-    },
-
-    cardBorder:{
-        borderWidth: 2,
-        borderRadius: 40,
-        borderColor: '#526b93',
-        padding: 3,
-    },
-    cardIcon: {
-        width: 60,
-        height: 60,
-        borderRadius: 30,
-        backgroundColor: '#708cb9ff',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    cardIconText: {
-        color: '#fff',
-        fontSize: 24,
-        fontWeight: 'bold',
-    },
-    cardContent:{
-        padding: 10,
-        width: '75%',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-    },
-    formContainer: {
-        width: '100%',
-        
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
-        padding: 25,
-        borderRadius: 20,
-        ...Platform.select({
-            ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.1,
-                shadowRadius: 5,
-            },
-            android: {
-                elevation: 5,
-            },
-        }),
-    },
-    inputCard: {
-        marginBottom: 20
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: '#e0e0e0',
-        borderRadius: 10,
-        padding: 14,
-        fontSize: 16,
-        backgroundColor: '#f9f9f9',
-        color: '#222',
-    },
-})
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  headerNavigation: {
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.text,
+  },
+  headerProfile: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: Colors.primaryLight,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profile: {
+    width: 28,
+    height: 28,
+  },
+  content: {
+    flex: 1,
+    padding: 16,
+  },
+  greetingContainer: {
+    marginBottom: 16,
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 16,
+  },
+  button: {
+    backgroundColor: Colors.primary,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+  },
+  buttonBlock: {
+    backgroundColor: Colors.primary,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    width: '100%',
+  },
+  buttonText: {
+    fontWeight: '700',
+    textAlign: 'center',
+    color: '#FFFFFF',
+    fontSize: 14,
+  },
+  contentTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: 12,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollViewContainer: {
+    paddingBottom: 28,
+  },
+  contentContainer: {
+    marginTop: 12,
+    backgroundColor: Colors.surface,
+    flexDirection: 'row',
+    borderRadius: 16,
+    alignItems: 'center',
+    padding: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
+  },
+  cardBorder: {
+    borderWidth: 2,
+    borderRadius: 34,
+    borderColor: Colors.primaryLight,
+    padding: 2,
+  },
+  cardIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: Colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardIconText: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  cardContent: {
+    paddingHorizontal: 12,
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
+  formContainer: {
+    width: '100%',
+    backgroundColor: Colors.surface,
+    padding: 20,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  inputCard: {
+    marginBottom: 16,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 15,
+    backgroundColor: '#F8FAFC',
+    color: Colors.text,
+  },
+});
