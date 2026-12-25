@@ -1,8 +1,46 @@
 import * as FileSystem from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
+import { ImageSource } from 'expo-image';
 import { Alert, Platform } from 'react-native';
 
 import { generateId } from '@/utils/storage';
+
+export interface SampleHighlightPhoto {
+  uri: string;
+  label: string;
+  source: ImageSource;
+}
+
+export const SAMPLE_HIGHLIGHT_PHOTOS: SampleHighlightPhoto[] = [
+  {
+    uri: 'sample://birthday',
+    label: 'Birthday',
+    source: require('@/assets/images/samples/birthday.jpg'),
+  },
+  {
+    uri: 'sample://anniversary',
+    label: 'Anniversary',
+    source: require('@/assets/images/samples/anniversary.jpg'),
+  },
+  {
+    uri: 'sample://graduation',
+    label: 'Graduation',
+    source: require('@/assets/images/samples/graduation.jpg'),
+  },
+  {
+    uri: 'sample://gathering',
+    label: 'Gathering',
+    source: require('@/assets/images/samples/gathering.jpg'),
+  },
+];
+
+const SAMPLE_SOURCE_MAP: Record<string, ImageSource> = Object.fromEntries(
+  SAMPLE_HIGHLIGHT_PHOTOS.map((item) => [item.uri, item.source])
+);
+
+export function resolveImageSource(uri: string): ImageSource {
+  return SAMPLE_SOURCE_MAP[uri] ?? { uri };
+}
 
 const PHOTOS_DIR = `${FileSystem.documentDirectory ?? ''}family-tree-photos/`;
 
@@ -122,6 +160,7 @@ export function isValidImageInput(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return true;
   return (
+    Boolean(SAMPLE_SOURCE_MAP[trimmed]) ||
     /^https?:\/\/.+/i.test(trimmed) ||
     /^data:image\/.+;base64,.+/i.test(trimmed) ||
     /^file:\/\/.+/i.test(trimmed) ||

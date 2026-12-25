@@ -9,8 +9,10 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { MemberInput, useFamilyStore } from '@/store/FamilyContext';
@@ -52,6 +54,8 @@ export function MemberFormModal({
   onSaved,
 }: MemberFormModalProps) {
   const { members, addMember, updateMember } = useFamilyStore();
+  const { width: windowWidth } = useWindowDimensions();
+  const isCompact = windowWidth < 420;
   const familyMembers = members.filter((m) => m.familyId === familyId);
 
   const [firstName, setFirstName] = useState('');
@@ -262,73 +266,77 @@ export function MemberFormModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView
+      <SafeAreaView
+        edges={Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}
         style={styles.root}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={styles.headerBtn}>
-            <Text style={styles.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>
-            {editingMember ? 'Edit Member' : 'Add Family Member'}
-          </Text>
-          <TouchableOpacity onPress={handleSave} style={styles.savePill}>
-            <Text style={styles.saveText}>Save</Text>
-          </TouchableOpacity>
-        </View>
+        <KeyboardAvoidingView
+          style={styles.root}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.header}>
+            <TouchableOpacity onPress={onClose} style={styles.headerBtn}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>
+              {editingMember ? 'Edit Member' : 'Add Family Member'}
+            </Text>
+            <TouchableOpacity onPress={handleSave} style={styles.savePill}>
+              <Text style={styles.saveText}>Save</Text>
+            </TouchableOpacity>
+          </View>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          {/* Basic Info */}
-          <Text style={styles.sectionHeading}>Basic Information</Text>
-          <View style={styles.card}>
-            <View style={styles.rowTwo}>
-              <View style={styles.halfCol}>
-                <Text style={styles.label}>First Name *</Text>
-                <TextInput
-                  style={[styles.input, errors.firstName && styles.inputError]}
-                  placeholder="e.g. Elena"
-                  placeholderTextColor="#94A3B8"
-                  value={firstName}
-                  onChangeText={setFirstName}
-                />
-                {errors.firstName ? <Text style={styles.errorText}>{errors.firstName}</Text> : null}
+          <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+            {/* Basic Info */}
+            <Text style={styles.sectionHeading}>Basic Information</Text>
+            <View style={styles.card}>
+              <View style={isCompact ? styles.colStack : styles.rowTwo}>
+                <View style={isCompact ? undefined : styles.halfCol}>
+                  <Text style={styles.label}>First Name *</Text>
+                  <TextInput
+                    style={[styles.input, errors.firstName && styles.inputError]}
+                    placeholder="e.g. Elena"
+                    placeholderTextColor="#94A3B8"
+                    value={firstName}
+                    onChangeText={setFirstName}
+                  />
+                  {errors.firstName ? <Text style={styles.errorText}>{errors.firstName}</Text> : null}
+                </View>
+                <View style={isCompact ? undefined : styles.halfCol}>
+                  <Text style={styles.label}>Last Name *</Text>
+                  <TextInput
+                    style={[styles.input, errors.lastName && styles.inputError]}
+                    placeholder="e.g. Doe"
+                    placeholderTextColor="#94A3B8"
+                    value={lastName}
+                    onChangeText={setLastName}
+                  />
+                  {errors.lastName ? <Text style={styles.errorText}>{errors.lastName}</Text> : null}
+                </View>
               </View>
-              <View style={styles.halfCol}>
-                <Text style={styles.label}>Last Name *</Text>
-                <TextInput
-                  style={[styles.input, errors.lastName && styles.inputError]}
-                  placeholder="e.g. Doe"
-                  placeholderTextColor="#94A3B8"
-                  value={lastName}
-                  onChangeText={setLastName}
-                />
-                {errors.lastName ? <Text style={styles.errorText}>{errors.lastName}</Text> : null}
-              </View>
-            </View>
 
-            <View style={styles.rowTwo}>
-              <View style={styles.halfCol}>
-                <Text style={styles.label}>Middle Name</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Optional"
-                  placeholderTextColor="#94A3B8"
-                  value={middleName}
-                  onChangeText={setMiddleName}
-                />
+              <View style={isCompact ? styles.colStack : styles.rowTwo}>
+                <View style={isCompact ? undefined : styles.halfCol}>
+                  <Text style={styles.label}>Middle Name</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Optional"
+                    placeholderTextColor="#94A3B8"
+                    value={middleName}
+                    onChangeText={setMiddleName}
+                  />
+                </View>
+                <View style={isCompact ? undefined : styles.halfCol}>
+                  <Text style={styles.label}>Nickname</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="e.g. Ellie"
+                    placeholderTextColor="#94A3B8"
+                    value={nickname}
+                    onChangeText={setNickname}
+                  />
+                </View>
               </View>
-              <View style={styles.halfCol}>
-                <Text style={styles.label}>Nickname</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Ellie"
-                  placeholderTextColor="#94A3B8"
-                  value={nickname}
-                  onChangeText={setNickname}
-                />
-              </View>
-            </View>
 
             <Text style={styles.label}>Gender</Text>
             <View style={styles.chipRow}>
@@ -346,8 +354,8 @@ export function MemberFormModal({
               })}
             </View>
 
-            <View style={styles.rowTwo}>
-              <View style={styles.halfCol}>
+            <View style={isCompact ? styles.colStack : styles.rowTwo}>
+              <View style={isCompact ? undefined : styles.halfCol}>
                 <Text style={styles.label}>Birth Date (YYYY-MM-DD)</Text>
                 <TextInput
                   style={[styles.input, errors.birthDate && styles.inputError]}
@@ -358,7 +366,7 @@ export function MemberFormModal({
                 />
                 {errors.birthDate ? <Text style={styles.errorText}>{errors.birthDate}</Text> : null}
               </View>
-              <View style={styles.halfCol}>
+              <View style={isCompact ? undefined : styles.halfCol}>
                 <Text style={styles.label}>Death Date (Optional)</Text>
                 <TextInput
                   style={[styles.input, errors.deathDate && styles.inputError]}
@@ -614,9 +622,16 @@ export function MemberFormModal({
             />
           </View>
 
-          <View style={{ height: 40 }} />
+          <TouchableOpacity style={styles.bottomSubmitBtn} onPress={handleSave}>
+            <Text style={styles.bottomSubmitText}>
+              {editingMember ? 'Save Changes' : 'Save Member'}
+            </Text>
+          </TouchableOpacity>
+
+          <View style={{ height: 32 }} />
         </ScrollView>
       </KeyboardAvoidingView>
+    </SafeAreaView>
     </Modal>
   );
 }
@@ -630,15 +645,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
+    minHeight: 60,
   },
   headerBtn: {
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+    minHeight: 44,
+    minWidth: 64,
+    justifyContent: 'center',
+    paddingHorizontal: 6,
   },
   cancelText: {
     fontSize: 15,
@@ -652,8 +670,9 @@ const styles = StyleSheet.create({
   },
   savePill: {
     backgroundColor: '#0F766E',
-    paddingHorizontal: 16,
-    paddingVertical: 7,
+    paddingHorizontal: 18,
+    minHeight: 40,
+    justifyContent: 'center',
     borderRadius: 999,
   },
   saveText: {
@@ -690,8 +709,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
+  colStack: {
+    gap: 10,
+  },
   halfCol: {
     flex: 1,
+  },
+  bottomSubmitBtn: {
+    backgroundColor: '#0F766E',
+    minHeight: 48,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  bottomSubmitText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   label: {
     fontSize: 13,

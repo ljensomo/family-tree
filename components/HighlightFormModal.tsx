@@ -12,11 +12,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useFamilyStore } from '@/store/FamilyContext';
 import { Highlight, HighlightCategory } from '@/types/family';
-import { isValidImageInput, pickImagesFromDevice } from '@/utils/media';
 import { HIGHLIGHT_CATEGORY_META } from '@/utils/constants';
+import {
+  isValidImageInput,
+  pickImagesFromDevice,
+  resolveImageSource,
+  SAMPLE_HIGHLIGHT_PHOTOS,
+} from '@/utils/media';
 import { isValidIsoDate } from '@/utils/treeHelpers';
 
 interface HighlightFormModalProps {
@@ -107,6 +113,12 @@ export function HighlightFormModal({
     setPhotos((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const toggleSamplePhoto = (sampleUri: string) => {
+    setPhotos((prev) =>
+      prev.includes(sampleUri) ? prev.filter((u) => u !== sampleUri) : [...prev, sampleUri]
+    );
+  };
+
   const handleSave = () => {
     const nextErrors: Record<string, string> = {};
     if (!title.trim()) {
@@ -140,43 +152,51 @@ export function HighlightFormModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView
+      <SafeAreaView
+        edges={Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}
         style={styles.root}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onClose}>
-            <Text style={styles.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>
-            {editingHighlight ? 'Edit Highlight Post' : 'New Highlight Post'}
-          </Text>
-          <TouchableOpacity onPress={handleSave} style={styles.savePill}>
-            <Text style={styles.saveText}>Post</Text>
-          </TouchableOpacity>
-        </View>
+        <KeyboardAvoidingView
+          style={styles.root}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.header}>
+            <TouchableOpacity onPress={onClose} style={styles.headerBtn}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>
+              {editingHighlight ? 'Edit Highlight Post' : 'New Highlight Post'}
+            </Text>
+            <TouchableOpacity onPress={handleSave} style={styles.savePill}>
+              <Text style={styles.saveText}>Post</Text>
+            </TouchableOpacity>
+          </View>
 
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.card}>
-            <Text style={styles.label}>Title *</Text>
-            <TextInput
-              style={[styles.input, errors.title && styles.inputError]}
-              placeholder="e.g. College Graduation, 25th Anniversary"
-              placeholderTextColor="#94A3B8"
-              value={title}
-              onChangeText={setTitle}
-            />
-            {errors.title ? <Text style={styles.errorText}>{errors.title}</Text> : null}
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <View style={styles.card}>
+              <Text style={styles.label}>Title *</Text>
+              <TextInput
+                style={[styles.input, errors.title && styles.inputError]}
+                placeholder="e.g. College Graduation, 25th Anniversary"
+                placeholderTextColor="#94A3B8"
+                value={title}
+                onChangeText={setTitle}
+              />
+              {errors.title ? <Text style={styles.errorText}>{errors.title}</Text> : null}
 
-            <Text style={styles.label}>Date (YYYY-MM-DD) *</Text>
-            <TextInput
-              style={[styles.input, errors.date && styles.inputError]}
-              placeholder="2024-06-15"
-              placeholderTextColor="#94A3B8"
-              value={date}
-              onChangeText={setDate}
-            />
-            {errors.date ? <Text style={styles.errorText}>{errors.date}</Text> : null}
+              <Text style={styles.label}>Event Date (YYYY-MM-DD) *</Text>
+              <TextInput
+                style={[styles.input, errors.date && styles.inputError]}
+                placeholder="2024-06-15"
+                placeholderTextColor="#94A3B8"
+                value={date}
+                onChangeText={setDate}
+              />
+              <Text style={styles.helperText}>
+                Kept as the milestone or memory date; when the post was added is recorded
+                automatically.
+              </Text>
+              {errors.date ? <Text style={styles.errorText}>{errors.date}</Text> : null}
 
             <Text style={styles.label}>Category / Tag</Text>
             <View style={styles.tagGrid}>
@@ -234,7 +254,7 @@ export function HighlightFormModal({
                 <View style={styles.photoStrip}>
                   {photos.map((uri, idx) => (
                     <View key={`${uri}_${idx}`} style={styles.thumbWrap}>
-                      <Image source={{ uri }} style={styles.thumbImage} contentFit="cover" />
+                      <Image source={resolveImageSource(uri)} style={styles.thumbImage} contentFit="cover" />
                       <TouchableOpacity
                         style={styles.thumbRemoveBtn}
                         onPress={() => removePhotoAt(idx)}
@@ -247,10 +267,39 @@ export function HighlightFormModal({
               </ScrollView>
             ) : (
               <Text style={styles.helperText}>
-                Attach photos from your device or paste an image URL to create a social-style memory
-                post.
+                Attach photos from your device, pick a sample image below, or paste an image URL.
               </Text>
             )}
+
+            <Text style={styles.sampleHeading}>Sample Milestone Images (Tap to attach)</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.sampleStrip}>
+                {SAMPLE_HIGHLIGHT_PHOTOS.map((sample) => {
+                  const selected = photos.includes(sample.uri);
+                  return (
+                    <TouchableOpacity
+                      key={sample.uri}
+                      style={[styles.sampleCard, selected && styles.sampleCardSelected]}
+                      onPress={() => toggleSamplePhoto(sample.uri)}
+                      activeOpacity={0.85}
+                    >
+                      <Image source={sample.source} style={styles.sampleThumb} contentFit="cover" />
+                      {selected ? (
+                        <View style={styles.sampleCheckBadge}>
+                          <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+                        </View>
+                      ) : null}
+                      <Text
+                        style={[styles.sampleLabel, selected && styles.sampleLabelSelected]}
+                        numberOfLines={1}
+                      >
+                        {sample.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </ScrollView>
 
             <View style={styles.urlRow}>
               <TextInput
@@ -267,8 +316,15 @@ export function HighlightFormModal({
             </View>
             {errors.photoUrl ? <Text style={styles.errorText}>{errors.photoUrl}</Text> : null}
           </View>
+
+          <TouchableOpacity style={styles.bottomPublishBtn} onPress={handleSave}>
+            <Text style={styles.bottomPublishText}>
+              {editingHighlight ? 'Save Highlight' : 'Publish Highlight'}
+            </Text>
+          </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+    </SafeAreaView>
     </Modal>
   );
 }
@@ -282,11 +338,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 60,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
+  },
+  headerBtn: {
+    minHeight: 44,
+    minWidth: 64,
+    justifyContent: 'center',
+    paddingHorizontal: 6,
   },
   cancelText: {
     fontSize: 15,
@@ -300,8 +363,9 @@ const styles = StyleSheet.create({
   },
   savePill: {
     backgroundColor: '#0F766E',
-    paddingHorizontal: 16,
-    paddingVertical: 7,
+    paddingHorizontal: 18,
+    minHeight: 40,
+    justifyContent: 'center',
     borderRadius: 999,
   },
   saveText: {
@@ -311,9 +375,23 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
+    paddingBottom: 32,
+    gap: 14,
     maxWidth: 680,
     width: '100%',
     alignSelf: 'center',
+  },
+  bottomPublishBtn: {
+    backgroundColor: '#0F766E',
+    minHeight: 48,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bottomPublishText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   card: {
     backgroundColor: '#FFFFFF',
@@ -443,6 +521,57 @@ const styles = StyleSheet.create({
   addUrlText: {
     color: '#0F766E',
     fontSize: 13,
+    fontWeight: '700',
+  },
+  sampleHeading: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#475569',
+    marginTop: 4,
+  },
+  sampleStrip: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingVertical: 4,
+  },
+  sampleCard: {
+    width: 102,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  sampleCardSelected: {
+    borderColor: '#0F766E',
+    backgroundColor: '#F0FDFA',
+  },
+  sampleThumb: {
+    width: '100%',
+    height: 64,
+  },
+  sampleCheckBadge: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#0F766E',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sampleLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#334155',
+    textAlign: 'center',
+    paddingVertical: 5,
+    paddingHorizontal: 4,
+  },
+  sampleLabelSelected: {
+    color: '#0F766E',
     fontWeight: '700',
   },
 });

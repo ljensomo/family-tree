@@ -126,44 +126,46 @@ export default function FamilyWorkspaceScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView style={styles.safeArea}>
         {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn}>
-            <Ionicons name="arrow-back" size={20} color="#0F172A" />
-          </TouchableOpacity>
+        <View style={styles.headerContainer}>
+          <View style={styles.headerTopRow}>
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={styles.iconBtn}
+              accessibilityLabel="Go back"
+            >
+              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+            </TouchableOpacity>
 
-          <View style={styles.headerCenter}>
-            <Text style={styles.familyTitle} numberOfLines={1}>
-              {family.name}
-            </Text>
+            <View style={styles.headerActions}>
+              <TouchableOpacity
+                style={styles.iconBtn}
+                onPress={() =>
+                  router.push({
+                    pathname: '/register-family',
+                    params: { familyId: family.id },
+                  })
+                }
+                accessibilityLabel="Edit family details"
+              >
+                <Ionicons name="create-outline" size={18} color="#475569" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.addMemberBtn} onPress={() => openAddMember()}>
+                <Ionicons name="person-add-outline" size={16} color="#FFFFFF" />
+                <Text style={styles.addMemberText}>Add Member</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.titleBlock}>
+            <Text style={styles.familyTitle}>{family.name}</Text>
             {family.description ? (
-              <Text style={styles.familyDesc} numberOfLines={1}>
+              <Text style={styles.familyDesc} numberOfLines={2}>
                 {family.description}
               </Text>
             ) : null}
           </View>
 
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={() =>
-                router.push({
-                  pathname: '/register-family',
-                  params: { familyId: family.id },
-                })
-              }
-              accessibilityLabel="Edit family details"
-            >
-              <Ionicons name="create-outline" size={18} color="#475569" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.addMemberBtn} onPress={() => openAddMember()}>
-              <Ionicons name="person-add-outline" size={16} color="#FFFFFF" />
-              <Text style={styles.addMemberText}>Add</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Segmented Tabs */}
-        <View style={styles.tabBarWrap}>
+          {/* Segmented Tabs */}
           <View style={styles.tabBar}>
             {(
               [
@@ -430,36 +432,43 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0F172A',
   },
-  header: {
+  headerContainer: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
+    gap: 12,
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 10,
   },
   iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerCenter: {
-    flex: 1,
+  titleBlock: {
+    gap: 3,
+    paddingHorizontal: 2,
   },
   familyTitle: {
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '800',
     color: '#0F172A',
+    letterSpacing: -0.2,
   },
   familyDesc: {
-    fontSize: 12,
+    fontSize: 13.5,
     color: '#64748B',
-    marginTop: 1,
+    lineHeight: 19,
   },
   headerActions: {
     flexDirection: 'row',
@@ -469,23 +478,16 @@ const styles = StyleSheet.create({
   addMemberBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
     backgroundColor: '#0F766E',
-    paddingHorizontal: 13,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    minHeight: 44,
     borderRadius: 999,
   },
   addMemberText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-  },
-  tabBarWrap: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
   },
   tabBar: {
     flexDirection: 'row',
@@ -500,11 +502,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    paddingVertical: 8,
+    minHeight: 42,
     borderRadius: 9,
   },
   tabPillActive: {
     backgroundColor: '#FFFFFF',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
   },
   tabPillText: {
     fontSize: 12,
@@ -677,9 +684,9 @@ const styles = StyleSheet.create({
     color: '#475569',
   },
   traceIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: '#F0FDFA',
     borderWidth: 1,
     borderColor: '#99F6E4',
