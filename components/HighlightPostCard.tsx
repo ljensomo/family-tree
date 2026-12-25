@@ -3,16 +3,19 @@ import { Image } from 'expo-image';
 import React, { useState } from 'react';
 import {
   Modal,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { Highlight, Member } from '@/types/family';
 import { HIGHLIGHT_CATEGORY_META } from '@/utils/constants';
-import { formatDateDisplay, getFullName } from '@/utils/treeHelpers';
+import { resolveImageSource } from '@/utils/media';
+import { formatDateDisplay, formatTimestampDisplay, getFullName } from '@/utils/treeHelpers';
 
 interface HighlightPostCardProps {
   highlight: Highlight;
@@ -32,8 +35,10 @@ export function HighlightPostCard({
   onDelete,
 }: HighlightPostCardProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const insets = useSafeAreaInsets();
   const meta = HIGHLIGHT_CATEGORY_META[highlight.category];
   const photos = highlight.photos ?? [];
+  const addedTimestamp = formatTimestampDisplay(highlight.createdAt);
 
   const renderGallery = () => {
     if (photos.length === 0) return null;
@@ -45,7 +50,7 @@ export function HighlightPostCard({
           onPress={() => setLightboxIndex(0)}
           style={styles.singlePhotoWrap}
         >
-          <Image source={{ uri: photos[0] }} style={styles.singlePhoto} contentFit="cover" />
+          <Image source={resolveImageSource(photos[0])} style={styles.singlePhoto} contentFit="cover" />
         </TouchableOpacity>
       );
     }
@@ -60,7 +65,7 @@ export function HighlightPostCard({
               onPress={() => setLightboxIndex(idx)}
               style={styles.twoGridCell}
             >
-              <Image source={{ uri }} style={styles.gridPhoto} contentFit="cover" />
+              <Image source={resolveImageSource(uri)} style={styles.gridPhoto} contentFit="cover" />
             </TouchableOpacity>
           ))}
         </View>
@@ -75,7 +80,7 @@ export function HighlightPostCard({
           onPress={() => setLightboxIndex(0)}
           style={styles.multiLeadCell}
         >
-          <Image source={{ uri: photos[0] }} style={styles.gridPhoto} contentFit="cover" />
+          <Image source={resolveImageSource(photos[0])} style={styles.gridPhoto} contentFit="cover" />
         </TouchableOpacity>
         <View style={styles.multiSideCol}>
           <TouchableOpacity
@@ -83,14 +88,14 @@ export function HighlightPostCard({
             onPress={() => setLightboxIndex(1)}
             style={styles.multiSideCell}
           >
-            <Image source={{ uri: photos[1] }} style={styles.gridPhoto} contentFit="cover" />
+            <Image source={resolveImageSource(photos[1])} style={styles.gridPhoto} contentFit="cover" />
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.92}
             onPress={() => setLightboxIndex(2)}
             style={styles.multiSideCell}
           >
-            <Image source={{ uri: photos[2] }} style={styles.gridPhoto} contentFit="cover" />
+            <Image source={resolveImageSource(photos[2])} style={styles.gridPhoto} contentFit="cover" />
             {extraCount > 0 ? (
               <View style={styles.moreOverlay}>
                 <Text style={styles.moreOverlayText}>+{extraCount}</Text>
@@ -112,7 +117,7 @@ export function HighlightPostCard({
           onPress={onPressAuthor}
           activeOpacity={onPressAuthor ? 0.75 : 1}
         >
-          <Avatar member={member} size={38} />
+          <Avatar member={member} size={40} />
           <View style={{ flex: 1 }}>
             <Text style={styles.authorName} numberOfLines={1}>
               {getFullName(member)}
@@ -125,7 +130,7 @@ export function HighlightPostCard({
         </TouchableOpacity>
 
         <View style={[styles.catBadge, { backgroundColor: meta.bg }]}>
-          <Ionicons name={meta.icon as any} size={12} color={meta.color} />
+          <Ionicons name={meta.icon as any} size={13} color={meta.color} />
           <Text style={[styles.catText, { color: meta.color }]}>{meta.label}</Text>
         </View>
       </View>
@@ -133,11 +138,17 @@ export function HighlightPostCard({
       {/* Media Gallery */}
       {renderGallery()}
 
-      {/* Post Title & Caption */}
+      {/* Post Title, Caption & Created Timestamp */}
       <View style={styles.body}>
         <Text style={styles.title}>{highlight.title}</Text>
         {highlight.description ? (
           <Text style={styles.description}>{highlight.description}</Text>
+        ) : null}
+        {addedTimestamp ? (
+          <View style={styles.createdMetaRow}>
+            <Ionicons name="time-outline" size={12} color="#94A3B8" />
+            <Text style={styles.createdMetaText}>Added {addedTimestamp}</Text>
+          </View>
         ) : null}
       </View>
 
@@ -146,13 +157,13 @@ export function HighlightPostCard({
         <View style={styles.footer}>
           {onEdit ? (
             <TouchableOpacity style={styles.actionBtn} onPress={onEdit}>
-              <Ionicons name="create-outline" size={14} color="#475569" />
+              <Ionicons name="create-outline" size={16} color="#475569" />
               <Text style={styles.actionText}>Edit</Text>
             </TouchableOpacity>
           ) : null}
           {onDelete ? (
             <TouchableOpacity style={styles.actionBtn} onPress={onDelete}>
-              <Ionicons name="trash-outline" size={14} color="#DC2626" />
+              <Ionicons name="trash-outline" size={16} color="#DC2626" />
               <Text style={[styles.actionText, { color: '#DC2626' }]}>Delete</Text>
             </TouchableOpacity>
           ) : null}
@@ -167,7 +178,15 @@ export function HighlightPostCard({
           animationType="fade"
           onRequestClose={() => setLightboxIndex(null)}
         >
-          <View style={styles.lightboxBackdrop}>
+          <View
+            style={[
+              styles.lightboxBackdrop,
+              {
+                paddingTop: Math.max(20, insets.top + 12),
+                paddingBottom: Math.max(24, insets.bottom + 12),
+              },
+            ]}
+          >
             <View style={styles.lightboxTopBar}>
               <Text style={styles.lightboxCounter}>
                 {lightboxIndex + 1} / {photos.length}
@@ -175,6 +194,7 @@ export function HighlightPostCard({
               <TouchableOpacity
                 onPress={() => setLightboxIndex(null)}
                 style={styles.lightboxCloseBtn}
+                accessibilityLabel="Close photo preview"
               >
                 <Ionicons name="close" size={22} color="#FFFFFF" />
               </TouchableOpacity>
@@ -182,7 +202,7 @@ export function HighlightPostCard({
 
             <View style={styles.lightboxStage}>
               <Image
-                source={{ uri: photos[lightboxIndex] }}
+                source={resolveImageSource(photos[lightboxIndex])}
                 style={styles.lightboxImage}
                 contentFit="contain"
               />
@@ -199,8 +219,9 @@ export function HighlightPostCard({
                     ]}
                     disabled={lightboxIndex === 0}
                     onPress={() => setLightboxIndex((i) => (i !== null && i > 0 ? i - 1 : i))}
+                    accessibilityLabel="Previous photo"
                   >
-                    <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+                    <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[
@@ -213,8 +234,9 @@ export function HighlightPostCard({
                         i !== null && i < photos.length - 1 ? i + 1 : i
                       )
                     }
+                    accessibilityLabel="Next photo"
                   >
-                    <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+                    <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -229,10 +251,21 @@ export function HighlightPostCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
   },
   header: {
     flexDirection: 'row',
@@ -248,23 +281,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minHeight: 44,
   },
   authorName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0F172A',
   },
   metaSub: {
     fontSize: 12,
     color: '#64748B',
-    marginTop: 1,
+    marginTop: 2,
+    fontWeight: '500',
   },
   catBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   catText: {
@@ -327,7 +362,7 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: 14,
     paddingVertical: 12,
-    gap: 5,
+    gap: 6,
   },
   title: {
     fontSize: 16,
@@ -339,29 +374,42 @@ const styles = StyleSheet.create({
     color: '#334155',
     lineHeight: 20,
   },
+  createdMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 4,
+  },
+  createdMetaText: {
+    fontSize: 12,
+    color: '#94A3B8',
+    fontWeight: '500',
+  },
   footer: {
     flexDirection: 'row',
-    gap: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    gap: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
   },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    borderRadius: 10,
   },
   actionText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: '#475569',
   },
   lightboxBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(2, 6, 23, 0.95)',
+    backgroundColor: 'rgba(2, 6, 23, 0.96)',
     justifyContent: 'space-between',
-    paddingVertical: 28,
     paddingHorizontal: 16,
   },
   lightboxTopBar: {
@@ -375,10 +423,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   lightboxCloseBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.18)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -404,13 +452,13 @@ const styles = StyleSheet.create({
   },
   lightboxNav: {
     flexDirection: 'row',
-    gap: 16,
+    gap: 20,
   },
   navCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
   },

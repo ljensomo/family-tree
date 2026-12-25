@@ -2,12 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { useFamilyStore } from '@/store/FamilyContext';
@@ -93,7 +95,10 @@ export function RelationshipManagerModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={styles.root}>
+      <SafeAreaView
+        edges={Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}
+        style={styles.root}
+      >
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Manage Relationships</Text>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -248,7 +253,7 @@ export function RelationshipManagerModal({
             </View>
           )}
         </ScrollView>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 }
@@ -263,7 +268,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 10,
+    minHeight: 60,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
@@ -275,8 +281,9 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     backgroundColor: '#0F766E',
-    paddingHorizontal: 16,
-    paddingVertical: 7,
+    paddingHorizontal: 18,
+    minHeight: 40,
+    justifyContent: 'center',
     borderRadius: 999,
   },
   closeText: {
@@ -320,7 +327,8 @@ const styles = StyleSheet.create({
   },
   tabBtn: {
     flex: 1,
-    paddingVertical: 9,
+    minHeight: 42,
+    justifyContent: 'center',
     borderRadius: 9,
     alignItems: 'center',
   },
@@ -411,8 +419,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   statusChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    minHeight: 34,
+    justifyContent: 'center',
     borderRadius: 999,
     borderWidth: 1,
     borderColor: '#CBD5E1',
@@ -447,13 +456,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#F0FDFA',
     borderWidth: 1,
     borderColor: '#99F6E4',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    minHeight: 40,
     borderRadius: 999,
   },
   linkText: {
     color: '#0F766E',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
   unlinkBtn: {
@@ -463,13 +472,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    minHeight: 40,
     borderRadius: 999,
   },
   unlinkText: {
     color: '#DC2626',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
 });

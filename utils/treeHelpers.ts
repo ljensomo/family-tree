@@ -52,6 +52,22 @@ export function formatDateDisplay(iso?: string): string {
   });
 }
 
+export function formatTimestampDisplay(iso?: string): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const datePart = date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const timePart = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `${datePart} · ${timePart}`;
+}
+
 export function calculateAge(birthDate?: string, deathDate?: string): number | null {
   if (!birthDate || !isValidIsoDate(birthDate)) return null;
   const [by, bm, bd] = birthDate.split('-').map(Number);

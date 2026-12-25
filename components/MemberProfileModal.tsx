@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { HighlightFormModal } from '@/components/HighlightFormModal';
@@ -135,10 +136,17 @@ export function MemberProfileModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={styles.root}>
+      <SafeAreaView
+        edges={Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}
+        style={styles.root}
+      >
         {/* Top Bar */}
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={onClose} style={styles.topIconBtn}>
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.topIconBtn}
+            accessibilityLabel="Close profile"
+          >
             <Ionicons name="close" size={22} color="#334155" />
           </TouchableOpacity>
           <Text style={styles.topTitle}>Member Profile</Text>
@@ -147,7 +155,11 @@ export function MemberProfileModal({
               <Ionicons name="create-outline" size={16} color="#0F766E" />
               <Text style={styles.editBtnText}>Edit</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleDeleteMember} style={styles.deleteIconBtn}>
+            <TouchableOpacity
+              onPress={handleDeleteMember}
+              style={styles.deleteIconBtn}
+              accessibilityLabel="Delete member"
+            >
               <Ionicons name="trash-outline" size={18} color="#DC2626" />
             </TouchableOpacity>
           </View>
@@ -189,6 +201,34 @@ export function MemberProfileModal({
                 <Text style={styles.occupationText}>{member.occupation}</Text>
               ) : null}
             </View>
+          </View>
+
+          {/* Quick Actions Bar */}
+          <View style={styles.quickBar}>
+            <TouchableOpacity
+              style={styles.quickBarBtn}
+              onPress={() => onEditMember(member)}
+            >
+              <Ionicons name="person-outline" size={16} color="#0F766E" />
+              <Text style={styles.quickBarText}>Edit Info</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.quickBarBtn}
+              onPress={() => onManageRelationships(member.id)}
+            >
+              <Ionicons name="git-branch-outline" size={16} color="#0F766E" />
+              <Text style={styles.quickBarText}>Link Relatives</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.quickBarPrimary}
+              onPress={() => {
+                setEditingHighlight(null);
+                setHighlightModalVisible(true);
+              }}
+            >
+              <Ionicons name="sparkles-outline" size={16} color="#FFFFFF" />
+              <Text style={styles.quickBarPrimaryText}>Add Highlight</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Basic Info */}
@@ -593,7 +633,7 @@ export function MemberProfileModal({
             setEditingHighlight(null);
           }}
         />
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 }
@@ -607,16 +647,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
+    minHeight: 60,
   },
   topIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
@@ -634,26 +675,67 @@ const styles = StyleSheet.create({
   editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     backgroundColor: '#F0FDFA',
     borderWidth: 1,
     borderColor: '#99F6E4',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    minHeight: 44,
     borderRadius: 999,
   },
   editBtnText: {
     color: '#0F766E',
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: 14,
   },
   deleteIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#FEF2F2',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  quickBar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  quickBarBtn: {
+    flex: 1,
+    minWidth: 105,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    minHeight: 44,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+  },
+  quickBarText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  quickBarPrimary: {
+    flex: 1,
+    minWidth: 120,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#0F766E',
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+  },
+  quickBarPrimaryText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   toast: {
     position: 'absolute',
@@ -769,26 +851,26 @@ const styles = StyleSheet.create({
   smallActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     backgroundColor: '#F0FDFA',
     borderWidth: 1,
     borderColor: '#99F6E4',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    minHeight: 38,
     borderRadius: 999,
   },
   smallActionText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: '#0F766E',
   },
   smallPrimaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
     backgroundColor: '#0F766E',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    minHeight: 38,
     borderRadius: 999,
   },
   smallPrimaryText: {
@@ -891,12 +973,13 @@ const styles = StyleSheet.create({
   relChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
     backgroundColor: '#F8FAFC',
     borderWidth: 1,
     borderColor: '#CBD5E1',
+    minHeight: 40,
     paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderRadius: 999,
   },
   relChipText: {
@@ -929,21 +1012,21 @@ const styles = StyleSheet.create({
   quickActionPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     backgroundColor: '#CCFBF1',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    minHeight: 40,
     borderRadius: 999,
   },
   quickActionText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: '#0F766E',
   },
   quickIconBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#CBD5E1',
