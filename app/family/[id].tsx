@@ -353,14 +353,21 @@ export default function FamilyWorkspaceScreen() {
                 </Text>
               </View>
             ) : (
-              familyHighlights.map(({ highlight, member }) => (
-                <HighlightPostCard
-                  key={highlight.id}
-                  highlight={highlight}
-                  member={member}
-                  onPressAuthor={() => setProfileMemberId(member.id)}
-                />
-              ))
+              familyHighlights.map(({ highlight, member }) => {
+                const tagged = (highlight.taggedMemberIds ?? [])
+                  .map((tid) => familyMembers.find((fm) => fm.id === tid))
+                  .filter((m): m is Member => Boolean(m));
+                return (
+                  <HighlightPostCard
+                    key={highlight.id}
+                    highlight={highlight}
+                    member={member}
+                    taggedMembers={tagged}
+                    onPressAuthor={() => setProfileMemberId(member.id)}
+                    onPressTaggedMember={(tid) => setProfileMemberId(tid)}
+                  />
+                );
+              })
             )}
           </ScrollView>
         )}

@@ -322,12 +322,13 @@ export function removeMemberFromGraph(members: Member[], memberId: string): Memb
   return members
     .filter((m) => m.id !== memberId)
     .map((m) => {
-      const hadRef =
+      const hadRelationRef =
         m.parentIds.includes(memberId) ||
         m.childIds.includes(memberId) ||
         m.spouseIds.includes(memberId) ||
         m.siblingIds.includes(memberId);
-      if (!hadRef) return m;
+      const hadTagRef = m.highlights.some((h) => h.taggedMemberIds?.includes(memberId));
+      if (!hadRelationRef && !hadTagRef) return m;
       const nextMeta = { ...(m.spouseMeta ?? {}) };
       delete nextMeta[memberId];
       return {
@@ -337,6 +338,16 @@ export function removeMemberFromGraph(members: Member[], memberId: string): Memb
         spouseIds: m.spouseIds.filter((id) => id !== memberId),
         spouseMeta: nextMeta,
         siblingIds: m.siblingIds.filter((id) => id !== memberId),
+        highlights: hadTagRef
+          ? m.highlights.map((h) =>
+              h.taggedMemberIds?.includes(memberId)
+                ? {
+                    ...h,
+                    taggedMemberIds: h.taggedMemberIds.filter((id) => id !== memberId),
+                  }
+                : h
+            )
+          : m.highlights,
         updatedAt: now,
       };
     });

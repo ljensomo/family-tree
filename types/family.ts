@@ -25,6 +25,7 @@ export interface Highlight {
   category: HighlightCategory;
   description: string;
   photos?: string[]; // Local persistent URIs, data URIs, or remote URLs
+  taggedMemberIds?: string[];
   createdAt: string;
 }
 

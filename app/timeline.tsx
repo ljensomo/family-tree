@@ -137,20 +137,32 @@ export default function GlobalTimelineScreen() {
             </View>
           ) : (
             <View style={styles.cardList}>
-              {allHighlights.map(({ highlight, member, familyName }) => (
-                <HighlightPostCard
-                  key={highlight.id}
-                  highlight={highlight}
-                  member={member}
-                  familyName={familyName}
-                  onPressAuthor={() =>
-                    router.push({
-                      pathname: '/family/[id]',
-                      params: { id: member.familyId, memberId: member.id },
-                    })
-                  }
-                />
-              ))}
+              {allHighlights.map(({ highlight, member, familyName }) => {
+                const tagged = (highlight.taggedMemberIds ?? [])
+                  .map((tid) => members.find((m) => m.id === tid))
+                  .filter((m): m is typeof member => Boolean(m));
+                return (
+                  <HighlightPostCard
+                    key={highlight.id}
+                    highlight={highlight}
+                    member={member}
+                    familyName={familyName}
+                    taggedMembers={tagged}
+                    onPressAuthor={() =>
+                      router.push({
+                        pathname: '/family/[id]',
+                        params: { id: member.familyId, memberId: member.id },
+                      })
+                    }
+                    onPressTaggedMember={(tid) =>
+                      router.push({
+                        pathname: '/family/[id]',
+                        params: { id: member.familyId, memberId: tid },
+                      })
+                    }
+                  />
+                );
+              })}
             </View>
           )}
         </ScrollView>
