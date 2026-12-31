@@ -78,12 +78,35 @@ export function MemberProfileModal({
     [familyMembers, member]
   );
 
-  const sortedHighlights = useMemo(() => {
+  const familyMemberMap = useMemo(
+    () => new Map(familyMembers.map((m) => [m.id, m])),
+    [familyMembers]
+  );
+
+  const profileHighlights = useMemo(() => {
     if (!member) return [];
-    return [...member.highlights].sort((a, b) =>
-      sortNewestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
+    const ownEntries = member.highlights.map((h) => ({
+      highlight: h,
+      author: member,
+      isOwned: true,
+    }));
+    const taggedEntries = familyMembers.flatMap((fm) =>
+      fm.id === member.id
+        ? []
+        : fm.highlights
+            .filter((h) => h.taggedMemberIds?.includes(member.id))
+            .map((h) => ({
+              highlight: h,
+              author: fm,
+              isOwned: false,
+            }))
     );
-  }, [member, sortNewestFirst]);
+    return [...ownEntries, ...taggedEntries].sort((a, b) =>
+      sortNewestFirst
+        ? b.highlight.date.localeCompare(a.highlight.date)
+        : a.highlight.date.localeCompare(b.highlight.date)
+    );
+  }, [familyMembers, member, sortNewestFirst]);
 
   const partnerGroups = useMemo(() => {
     if (!member || !relations) return { groups: [], otherChildren: [] as Member[] };
@@ -571,7 +594,7 @@ export function MemberProfileModal({
                 <Text style={styles.sectionTitle}>Highlights & Commemorations</Text>
               </View>
               <View style={styles.timelineControls}>
-                {sortedHighlights.length > 1 ? (
+                {profileHighlights.length > 1 ? (
                   <TouchableOpacity
                     style={styles.sortBtn}
                     onPress={() => setSortNewestFirst((v) => !v)}
@@ -595,7 +618,7 @@ export function MemberProfileModal({
               </View>
             </View>
 
-            {sortedHighlights.length === 0 ? (
+            {profileHighlights.length === 0 ? (
               <View style={styles.emptyTimeline}>
                 <Ionicons name="calendar-outline" size={24} color="#94A3B8" />
                 <Text style={styles.mutedText}>
@@ -605,18 +628,33 @@ export function MemberProfileModal({
               </View>
             ) : (
               <View style={styles.timelineList}>
-                {sortedHighlights.map((h) => (
-                  <HighlightPostCard
-                    key={h.id}
-                    highlight={h}
-                    member={member}
-                    onEdit={() => {
-                      setEditingHighlight(h);
-                      setHighlightModalVisible(true);
-                    }}
-                    onDelete={() => handleDeleteHighlight(h)}
-                  />
-                ))}
+                {profileHighlights.map(({ highlight: h, author, isOwned }) => {
+                  const tagged = (h.taggedMemberIds ?? [])
+                    .map((id) => familyMemberMap.get(id))
+                    .filter((m): m is Member => Boolean(m));
+                  return (
+                    <HighlightPostCard
+                      key={`${author.id}_${h.id}`}
+                      highlight={h}
+                      member={author}
+                      taggedMembers={tagged}
+                      taggedByLabel={!isOwned ? `Tagged by ${getFullName(author)}` : undefined}
+                      onPressAuthor={
+                        !isOwned ? () => onSelectMember(author.id) : undefined
+                      }
+                      onPressTaggedMember={(id) => onSelectMember(id)}
+                      onEdit={
+                        isOwned
+                          ? () => {
+                              setEditingHighlight(h);
+                              setHighlightModalVisible(true);
+                            }
+                          : undefined
+                      }
+                      onDelete={isOwned ? () => handleDeleteHighlight(h) : undefined}
+                    />
+                  );
+                })}
               </View>
             )}
           </View>

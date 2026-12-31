@@ -21,7 +21,10 @@ interface HighlightPostCardProps {
   highlight: Highlight;
   member: Member;
   familyName?: string;
+  taggedMembers?: Member[];
+  taggedByLabel?: string;
   onPressAuthor?: () => void;
+  onPressTaggedMember?: (memberId: string) => void;
   onEdit?: () => void;
   onDelete?: () => void;
 }
@@ -30,7 +33,10 @@ export function HighlightPostCard({
   highlight,
   member,
   familyName,
+  taggedMembers = [],
+  taggedByLabel,
   onPressAuthor,
+  onPressTaggedMember,
   onEdit,
   onDelete,
 }: HighlightPostCardProps) {
@@ -109,6 +115,13 @@ export function HighlightPostCard({
 
   return (
     <View style={styles.card}>
+      {taggedByLabel ? (
+        <View style={styles.taggedBanner}>
+          <Ionicons name="pricetag-outline" size={13} color="#0F766E" />
+          <Text style={styles.taggedBannerText}>{taggedByLabel}</Text>
+        </View>
+      ) : null}
+
       {/* Social-style Header */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -138,12 +151,38 @@ export function HighlightPostCard({
       {/* Media Gallery */}
       {renderGallery()}
 
-      {/* Post Title, Caption & Created Timestamp */}
+      {/* Post Title, Caption, Tagged People & Created Timestamp */}
       <View style={styles.body}>
         <Text style={styles.title}>{highlight.title}</Text>
         {highlight.description ? (
           <Text style={styles.description}>{highlight.description}</Text>
         ) : null}
+
+        {taggedMembers.length > 0 ? (
+          <View style={styles.taggedSection}>
+            <View style={styles.taggedLabelRow}>
+              <Ionicons name="people-outline" size={13} color="#64748B" />
+              <Text style={styles.taggedLabel}>With</Text>
+            </View>
+            <View style={styles.taggedChipsRow}>
+              {taggedMembers.map((tm) => (
+                <TouchableOpacity
+                  key={tm.id}
+                  style={styles.taggedChip}
+                  disabled={!onPressTaggedMember}
+                  onPress={() => onPressTaggedMember?.(tm.id)}
+                  activeOpacity={onPressTaggedMember ? 0.75 : 1}
+                >
+                  <Avatar member={tm} size={22} />
+                  <Text style={styles.taggedChipText} numberOfLines={1}>
+                    {getFullName(tm)}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
         {addedTimestamp ? (
           <View style={styles.createdMetaRow}>
             <Ionicons name="time-outline" size={12} color="#94A3B8" />
@@ -373,6 +412,57 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#334155',
     lineHeight: 20,
+  },
+  taggedBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F0FDFA',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: '#CCFBF1',
+  },
+  taggedBannerText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#0F766E',
+  },
+  taggedSection: {
+    marginTop: 6,
+    gap: 6,
+  },
+  taggedLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  taggedLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#64748B',
+  },
+  taggedChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  taggedChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+  },
+  taggedChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#0F172A',
   },
   createdMetaRow: {
     flexDirection: 'row',

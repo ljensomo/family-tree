@@ -47,6 +47,7 @@ export interface HighlightInput {
   category: HighlightCategory;
   description: string;
   photos?: string[];
+  taggedMemberIds?: string[];
 }
 
 interface FamilyContextValue {
@@ -370,6 +371,9 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     (memberId: string, input: HighlightInput): Highlight | null => {
       const now = new Date().toISOString();
       const cleanedPhotos = (input.photos ?? []).map((p) => p.trim()).filter(Boolean);
+      const cleanedTags = Array.from(
+        new Set((input.taggedMemberIds ?? []).filter((id) => id && id !== memberId))
+      );
       const highlight: Highlight = {
         id: generateId('hl'),
         title: input.title.trim(),
@@ -377,6 +381,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
         category: input.category,
         description: input.description.trim(),
         photos: cleanedPhotos.length > 0 ? cleanedPhotos : undefined,
+        taggedMemberIds: cleanedTags.length > 0 ? cleanedTags : undefined,
         createdAt: now,
       };
       commit((prev) => ({
@@ -396,6 +401,9 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
     (memberId: string, highlightId: string, patch: HighlightInput) => {
       const now = new Date().toISOString();
       const cleanedPhotos = (patch.photos ?? []).map((p) => p.trim()).filter(Boolean);
+      const cleanedTags = Array.from(
+        new Set((patch.taggedMemberIds ?? []).filter((id) => id && id !== memberId))
+      );
       commit((prev) => ({
         ...prev,
         members: prev.members.map((m) =>
@@ -411,6 +419,7 @@ export function FamilyProvider({ children }: { children: React.ReactNode }) {
                         category: patch.category,
                         description: patch.description.trim(),
                         photos: cleanedPhotos.length > 0 ? cleanedPhotos : undefined,
+                        taggedMemberIds: cleanedTags.length > 0 ? cleanedTags : undefined,
                       }
                     : h
                 ),

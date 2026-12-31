@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/Avatar';
 import { useFamilyStore } from '@/store/FamilyContext';
 import { Highlight, HighlightCategory } from '@/types/family';
 import { HIGHLIGHT_CATEGORY_META } from '@/utils/constants';
@@ -23,7 +24,7 @@ import {
   resolveImageSource,
   SAMPLE_HIGHLIGHT_PHOTOS,
 } from '@/utils/media';
-import { isValidIsoDate } from '@/utils/treeHelpers';
+import { getFullName, isValidIsoDate } from '@/utils/treeHelpers';
 
 interface HighlightFormModalProps {
   visible: boolean;
@@ -40,27 +41,50 @@ export function HighlightFormModal({
   editingHighlight,
   onClose,
 }: HighlightFormModalProps) {
-  const { addHighlight, updateHighlight } = useFamilyStore();
+  const { members, addHighlight, updateHighlight } = useFamilyStore();
 
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [category, setCategory] = useState<HighlightCategory>('milestone');
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const [taggedMemberIds, setTaggedMemberIds] = useState<string[]>([]);
+  const [tagSearch, setTagSearch] = useState('');
   const [photoUrlInput, setPhotoUrlInput] = useState('');
   const [pickingPhotos, setPickingPhotos] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const author = useMemo(() => members.find((m) => m.id === memberId) ?? null, [memberId, members]);
+
+  const taggableMembers = useMemo(() => {
+    if (!author) return [];
+    return members
+      .filter((m) => m.familyId === author.familyId && m.id !== author.id)
+      .sort((a, b) => getFullName(a).localeCompare(getFullName(b)));
+  }, [author, members]);
+
+  const filteredTaggableMembers = useMemo(() => {
+    const q = tagSearch.trim().toLowerCase();
+    if (!q) return taggableMembers;
+    return taggableMembers.filter(
+      (m) =>
+        getFullName(m).toLowerCase().includes(q) ||
+        (m.nickname?.toLowerCase().includes(q) ?? false)
+    );
+  }, [tagSearch, taggableMembers]);
 
   useEffect(() => {
     if (!visible) return;
     setErrors({});
     setPhotoUrlInput('');
+    setTagSearch('');
     if (editingHighlight) {
       setTitle(editingHighlight.title);
       setDate(editingHighlight.date);
       setCategory(editingHighlight.category);
       setDescription(editingHighlight.description);
       setPhotos(editingHighlight.photos ?? []);
+      setTaggedMemberIds(editingHighlight.taggedMemberIds ?? []);
     } else {
       const today = new Date();
       const isoToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(
@@ -72,6 +96,7 @@ export function HighlightFormModal({
       setCategory('milestone');
       setDescription('');
       setPhotos([]);
+      setTaggedMemberIds([]);
     }
   }, [editingHighlight, visible]);
 
@@ -119,6 +144,12 @@ export function HighlightFormModal({
     );
   };
 
+  const toggleTagMember = (id: string) => {
+    setTaggedMemberIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   const handleSave = () => {
     const nextErrors: Record<string, string> = {};
     if (!title.trim()) {
@@ -137,6 +168,7 @@ export function HighlightFormModal({
         category,
         description,
         photos,
+        taggedMemberIds,
       });
     } else {
       addHighlight(memberId, {
@@ -145,6 +177,7 @@ export function HighlightFormModal({
         category,
         description,
         photos,
+        taggedMemberIds,
       });
     }
     onClose();
@@ -315,6 +348,82 @@ export function HighlightFormModal({
               </TouchableOpacity>
             </View>
             {errors.photoUrl ? <Text style={styles.errorText}>{errors.photoUrl}</Text> : null}
+
+            {/* Tag People Section */}
+            <View style={styles.tagPeopleHeader}>
+              <Text style={styles.label}>
+                Tag People {taggedMemberIds.length > 0 ? `(${taggedMemberIds.length})` : ''}
+              </Text>
+              {taggedMemberIds.length > 0 ? (
+                <TouchableOpacity
+                  onPress={() => setTaggedMemberIds([])}
+                  style={styles.clearTagsBtn}
+                >
+                  <Text style={styles.clearTagsText}>Clear</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            {taggableMembers.length === 0 ? (
+              <Text style={styles.helperText}>
+                Add more members to this family to tag them in {author?.firstName ?? 'this'}
+                &apos;s highlights.
+              </Text>
+            ) : (
+              <>
+                {taggableMembers.length > 5 ? (
+                  <View style={styles.tagSearchWrap}>
+                    <Ionicons name="search-outline" size={16} color="#64748B" />
+                    <TextInput
+                      style={styles.tagSearchInput}
+                      placeholder="Filter family members..."
+                      placeholderTextColor="#94A3B8"
+                      value={tagSearch}
+                      onChangeText={setTagSearch}
+                    />
+                    {tagSearch ? (
+                      <TouchableOpacity onPress={() => setTagSearch('')}>
+                        <Ionicons name="close-circle" size={16} color="#94A3B8" />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                ) : null}
+
+                {filteredTaggableMembers.length === 0 ? (
+                  <Text style={styles.helperText}>No matching family members found.</Text>
+                ) : (
+                  <View style={styles.tagPeopleGrid}>
+                    {filteredTaggableMembers.map((cand) => {
+                      const isTagged = taggedMemberIds.includes(cand.id);
+                      return (
+                        <TouchableOpacity
+                          key={cand.id}
+                          style={[styles.personTagChip, isTagged && styles.personTagChipActive]}
+                          onPress={() => toggleTagMember(cand.id)}
+                          activeOpacity={0.85}
+                        >
+                          <Avatar member={cand} size={24} />
+                          <Text
+                            style={[
+                              styles.personTagName,
+                              isTagged && styles.personTagNameActive,
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {getFullName(cand)}
+                          </Text>
+                          <Ionicons
+                            name={isTagged ? 'checkmark-circle' : 'add-circle-outline'}
+                            size={16}
+                            color={isTagged ? '#0F766E' : '#94A3B8'}
+                          />
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+              </>
+            )}
           </View>
 
           <TouchableOpacity style={styles.bottomPublishBtn} onPress={handleSave}>
@@ -571,6 +680,71 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   sampleLabelSelected: {
+    color: '#0F766E',
+    fontWeight: '700',
+  },
+  tagPeopleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  clearTagsBtn: {
+    minHeight: 34,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+  },
+  clearTagsText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#64748B',
+  },
+  tagSearchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    minHeight: 42,
+  },
+  tagSearchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: '#0F172A',
+    paddingVertical: 6,
+  },
+  tagPeopleGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  personTagChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F8FAFC',
+    maxWidth: '100%',
+  },
+  personTagChipActive: {
+    backgroundColor: '#F0FDFA',
+    borderColor: '#0F766E',
+  },
+  personTagName: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#334155',
+    flexShrink: 1,
+  },
+  personTagNameActive: {
     color: '#0F766E',
     fontWeight: '700',
   },
